@@ -28,10 +28,14 @@ add_executable(SecureExplorer src/main.cpp)
 target_link_libraries(SecureExplorer PRIVATE explorer_core)
 
 # 6. Configuração do GoogleTest (Baixado e compilado automaticamente)
+set(GTEST_BASE "https://github.com")
+set(GTEST_PATH "/google/googletest/archive/refs/tags/v1.15.2.zip")
+
 include(FetchContent)
 FetchContent_Declare(
-  googletest
-  URL https://github.com
+        googletest
+        URL "${GTEST_BASE}${GTEST_PATH}"
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(googletest)
 
