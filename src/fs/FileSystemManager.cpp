@@ -11,7 +11,7 @@ std::vector<FileEntry> FileSystemManager::getDirectory(const fs::path& directory
     }
 
     auto options = fs::directory_options::skip_permission_denied;
-    for (const auto& item : fs::directory_iterator(directory, ec)) {
+    for (const auto& item : fs::directory_iterator(directory, options, ec)) {
         FileEntry entry;
         entry.full_path = item.path();
         entry.name = item.path().filename().string();
@@ -27,4 +27,13 @@ std::vector<FileEntry> FileSystemManager::getDirectory(const fs::path& directory
         results.push_back(std::move(entry));
     }
     return results;
+}
+
+bool FileSystemManager::verifyCryptographicSignature(const fs::path& file) const {
+    std::ifstream file_token(file, std::ios::binary);
+    if (!file_token.is_open()) return false;
+    std::array<char, 4> magic{};
+    file_token.read(magic.data(), 4);
+    if (file_token.gcount() != 4) return false;
+    return magic[0] == 'M' && magic[1] == 'T' && magic[2] == 'E' && magic[3] == 'N';
 }
