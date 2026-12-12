@@ -17,6 +17,10 @@ bool FileSystemManager::navegateTo(const fs::path& new_directory) {
         return false;
     }
     fs::path destiny = fs::canonical(new_directory, ec);
+    if (ec || destiny == current_directory_) return false;
+
+    history_retrocede_.push_back(current_directory_);
+    history_advance_.clear(); // once a new path is opened, it clears the history of advance
 }
 std::vector<FileEntry> FileSystemManager::getDirectory(const fs::path& directory) const {
     std::vector<FileEntry> results;
