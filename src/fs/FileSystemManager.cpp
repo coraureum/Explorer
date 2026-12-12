@@ -2,6 +2,22 @@
 #include <fstream>
 #include <array>
 
+FileSystemManager::FileSystemManager (const fs::path& starting_directory) {
+    std::error_code ec;
+    if (fs::exists(starting_directory, ec) && fs::is_directory(starting_directory, ec)) {
+        starting_directory_ = fs::canonical(starting_directory, ec);
+    } else {
+        current_directory_ = "/";
+    }
+}
+
+bool FileSystemManager::navegateTo(const fs::path& new_directory) {
+    std::error_code ec;
+    if (!fs::exists(new_directory, ec) || !fs::is_directory(new_directory, ec)) {
+        return false;
+    }
+    fs::path destiny = fs::canonical(new_directory, ec);
+}
 std::vector<FileEntry> FileSystemManager::getDirectory(const fs::path& directory) const {
     std::vector<FileEntry> results;
     std::error_code ec;
