@@ -14,3 +14,10 @@ struct FileEntry {
     bool is_crypto = false;
     fs::file_time_type modification_time;
 };
+
+struct VolumeInfo {
+    std::string name;
+    fs::path mount_point;
+    uintmax_t total_capacity = 0;
+    uintmax_t free_space = 0;
+};
