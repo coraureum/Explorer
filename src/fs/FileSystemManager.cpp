@@ -4,9 +4,23 @@
 
 FileSystemManager::FileSystemManager (const fs::path& starting_directory) {
     std::error_code ec;
-    if (fs::exists(starting_directory, ec) && fs::is_directory(starting_directory, ec)) {
+    /*if (fs::exists(starting_directory, ec) && fs::is_directory(starting_directory, ec)) {
         starting_directory_ = fs::canonical(starting_directory, ec);
     } else {
+        current_directory_ = "/";
+    }
+    */
+    fs::path target = starting_directory;
+    if (target.empty()) {
+        if (const char* home = std::getenv("HOME")) {
+            target = home;
+        }
+    }
+    if (!target.empty() && fs::exists(target, ec) && fs::is_directory(target, ec)) {
+        fs::path canonical_path = fs::canonical(target, ec);
+        current_directory_ = ec ? "/" : canonical_path;
+    }
+    else {
         current_directory_ = "/";
     }
 }
@@ -20,7 +34,34 @@ bool FileSystemManager::navegateTo(const fs::path& new_directory) {
     if (ec || destiny == current_directory_) return false;
 
     history_retrocede_.push_back(current_directory_);
-    history_advance_.clear(); // once a new path is opened, it clears the history of advance
+    history_advance_.clear(); // once a new path is opened, it clears the history of "advance"
+    current_directory_ = destiny;
+    return true;
+}
+bool FileSystemManager::retrocede() {
+    if (history_retrocede_.empty()) return false;
+    history_advance_.push_back(current_directory_);
+    current_directory_ = history_retrocede_.back();
+    history_retrocede_.pop_back();
+    return true;
+}
+
+bool FileSystemManager::advance() {
+    if (history_advance_.empty()) return false;
+    history_retrocede_.push_back(current_directory_);
+    current_directory_ = history_advance_.back();
+    history_advance_.pop_back();
+    return true;
+}
+
+bool FileSystemManager::raiseLevel() {
+    if (current_directory_.has_parent_path() && current_directory_ != current_directory_.parent_path()) {
+        return navegateTo(current_directory_.parent_path());
+    }
+    return false;
+}
+std::vector<FileEntry> FileSystemManager::listCurrentDirectory() const {
+    return getDirectory(current_directory_);
 }
 std::vector<FileEntry> FileSystemManager::getDirectory(const fs::path& directory) const {
     std::vector<FileEntry> results;

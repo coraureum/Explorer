@@ -4,7 +4,7 @@
 
 class FileSystemManager {
 public:
-    explicit FileSystemManager(const fs::path& starting_directory = std::getenv("HOME"));
+    explicit FileSystemManager(const fs::path& current_directory_ = std::getenv("HOME"));
     //navegation and history
     bool navegateTo(const fs::path& new_directory);
     bool retrocede();
@@ -14,14 +14,14 @@ public:
     bool abletoReturn() const {return !history_retrocede_.empty();}
     bool abletoAdvance() const{return !history_advance_.empty();}
     //listing and disks (macOS)
-    std::vector<FileEntry> getCurrentDirectory() const;
+    std::vector<FileEntry> listCurrentDirectory() const;
     FileSystemManager() = default;
     std::vector<FileEntry> getDirectory(const fs::path& path) const;
     std::vector<VolumeInfo> getVolumes() const;
     //CRUD
     bool createFolder(const std::string& name) const;
     bool rename(const fs::path& origin, const std::string& new_name) const;
-   bool remove(const fs::path& origin target) const;
+   bool remove(const fs::path& target) const;
     //safety
     bool verifyCryptographicSignature(const fs::path& file) const;
 private:
