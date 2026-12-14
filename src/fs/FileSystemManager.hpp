@@ -4,7 +4,7 @@
 
 class FileSystemManager {
 public:
-    explicit FileSystemManager(const fs::path& current_directory_ = std::getenv("HOME"));
+    explicit FileSystemManager(const fs::path& starting_directory ={});
     //navegation and history
     bool navegateTo(const fs::path& new_directory);
     bool retrocede();
@@ -15,7 +15,7 @@ public:
     bool abletoAdvance() const{return !history_advance_.empty();}
     //listing and disks (macOS)
     std::vector<FileEntry> listCurrentDirectory() const;
-    FileSystemManager() = default;
+    //FileSystemManager() = default;
     std::vector<FileEntry> getDirectory(const fs::path& path) const;
     std::vector<VolumeInfo> getVolumes() const;
     //CRUD

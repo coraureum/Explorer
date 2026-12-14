@@ -89,12 +89,56 @@ std::vector<FileEntry> FileSystemManager::getDirectory(const fs::path& directory
     }
     return results;
 }
-
+std::vector<VolumeInfo> FileSystemManager::getVolumes() const {
+    std::vector<VolumeInfo> volumes;
+    std::error_code ec;
+    fs::space_info root = fs::space("/", ec);
+    //root
+    if (!ec) {
+        volumes.push_back({"HD", "/", root.capacity, root.available});
+    }
+    //find external drives
+    fs::path dir_volumes = "/Volumes";
+    if (fs::exists(dir_volumes, ec)) {
+        for (const auto& item : fs::directory_iterator(dir_volumes, fs::directory_options::skip_permission_denied, ec)) {
+            //ignore symlink
+            fs::space_info info = fs::space(item.path(), ec);
+            if (!ec) {
+                volumes.push_back({
+                item.path().filename().string(),
+                    item.path(),
+                    info.capacity,
+                    info.available
+                });
+            }
+        }
+    }
+    return volumes;
+}
+bool FileSystemManager::createFolder(const std::string& name) const {
+    if (name.empty()) return false;
+    std::error_code ec;
+    return fs::create_directories(current_directory_/name,ec);
+}
+bool FileSystemManager::rename(const fs::path& origin, const std::string& new_name) const {
+  if (new_name.empty()) return false;
+    std::error_code ec;
+    fs::path destiny = origin.parent_path() / new_name;
+    if (fs::exists(destiny, ec)) return false;
+    fs::rename(origin, destiny, ec);
+    return !ec;
+}
+bool FileSystemManager::remove(const fs::path& target) const {
+    std::error_code ec;
+    return fs::remove_all(target, ec) > 0;
+}
 bool FileSystemManager::verifyCryptographicSignature(const fs::path& file) const {
     std::ifstream file_token(file, std::ios::binary);
     if (!file_token.is_open()) return false;
+
     std::array<char, 4> magic{};
     file_token.read(magic.data(), 4);
     if (file_token.gcount() != 4) return false;
+
     return magic[0] == 'M' && magic[1] == 'T' && magic[2] == 'E' && magic[3] == 'N';
 }
