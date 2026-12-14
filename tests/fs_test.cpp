@@ -40,3 +40,44 @@ TEST_F(FileSystemTest, IgnoreInexistentNoCrash) {
     auto items = manager.getDirectory("no/existent/directory/12345");
     EXPECT_TRUE(items.empty());
 }
+
+TEST_F(FileSystemTest, HistoryNavegationRetrocedeAndAdvance) {
+    fs::path folderA = temp_dir / "A";
+    fs::path folderB = temp_dir / "B";
+    fs::create_directory(folderA);
+    fs::create_directory(folderB);
+
+    FileSystemManager manager(temp_dir);
+    EXPECT_FALSE(manager.abletoReturn());
+
+    EXPECT_TRUE(manager.navegateTo(folderA));
+    EXPECT_TRUE(manager.navegateTo(folderB));
+    EXPECT_EQ(manager.getCurrentDirectory(), fs::canonical(folderB));
+
+    EXPECT_TRUE(manager.advance());
+    EXPECT_EQ(manager.getCurrentDirectory(), fs::canonical(folderA));
+}
+
+TEST_F(FileSystemTest, CrudOverwritingProtection) {
+    FileSystemManager manager;
+
+    //create folder
+    EXPECT_TRUE(manager.createFolder("Documents"));
+    fs::path doc_path = temp_dir / "Documents";
+    EXPECT_TRUE(fs::exists(doc_path));
+
+    //second file name colision test
+    fs::path another_path = temp_dir / "Photos";
+    fs::create_directory(another_path);
+
+    //renaming existing file
+    EXPECT_FALSE(manager.rename(doc_path, "Photos"));
+
+    //correct renaming
+    EXPECT_TRUE(manager.rename(doc_path, "Files"));
+    EXPECT_TRUE(fs::exists(temp_dir/"Files"));
+
+    //expectations on removal
+    EXPECT_TRUE(manager.remove(temp_dir/"Files"));
+    EXPECT_FALSE(fs::exists(temp_dir/"Files"));
+}

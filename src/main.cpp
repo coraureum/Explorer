@@ -2,11 +2,11 @@
 #include "fs/FileSystemManager.hpp"
 
 int main() {
-    FileSystemManager fs_manager;
-    fs::path home = std::getenv("HOME");
-    std::cout << "LISTING DIRECTORY HOME: " << home << std::endl;
-    for (const auto& item : fs_manager.getDirectory(home)) {
-        std::cout << (item.is_directory? "[DIR]" : "[FILE]") << item.name << " (" << item.byte_size <<"bytes)\n";
+    FileSystemManager manager;
+    std::cout << "DETECTED VOLUMES" << std::endl;
+    for (const auto& vol : manager.getVolumes()) {
+        double free_gbs = static_cast<double>(vol.free_space) / (1024 * 1024 * 1024);
+        std::cout << vol.name << " (" << vol.mount_point << ") - " << free_gbs << "Free Gigabytes\n";
     }
     return 0;
 }
