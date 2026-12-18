@@ -35,9 +35,7 @@ std::vector<FileEntry> FileFilter::filter(
                 return false;
             }
         }
-        // extension filter
-
-        // size ratio
+        // extension filter and size ratio
             if (criteria.maximum_bytes_size.has_value() && item.byte_size > *criteria.maximum_bytes_size) {
                 return false;
             }
@@ -56,4 +54,29 @@ std::vector<FileEntry> FileFilter::filter(
             filtered.push_back(item);
         }
     return filtered;
+}
+
+void FileFilter::order(
+    std::vector<FileEntry>& entries,
+    OrderCriteria criteria,
+    bool ascending
+    ) {
+    std::ranges::sort(entries, [&](const FileEntry& a, const FileEntry& b) {
+        if (a.is_directory != b.is_directory) {
+            return a.is_directory > b.is_directory;
+        }
+        bool smaller = false;
+        switch (criteria) {
+            case OrderCriteria::Name:
+                smaller = toUpperCase(a.name) < toLowerCase(b.name);
+                break;
+            case OrderCriteria::Size:
+                smaller = a.byte_size < b.byte_size;
+                break;
+            case OrderCriteria::ModificationTime:
+                smaller = a.modification_time < b.modification_time;
+                break;
+        }
+        return ascending ? smaller : !smaller;
+    });
 }
