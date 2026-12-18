@@ -19,6 +19,7 @@ pkg_check_modules(LIBSODIUM REQUIRED IMPORTED_TARGET libsodium)
 # 4. Biblioteca Core (Toda a lógica desacoplada da UI)
 add_library(explorer_core
     src/fs/FileSystemManager.cpp
+    src/filter/FileFilter.cpp
 )
 target_include_directories(explorer_core PUBLIC src)
 target_link_libraries(explorer_core PUBLIC PkgConfig::LIBSODIUM)
@@ -42,6 +43,7 @@ FetchContent_MakeAvailable(googletest)
 enable_testing()
 add_executable(explorer_tests
     tests/fs_test.cpp
+    tests/filter_test.cpp
 )
 target_link_libraries(explorer_tests PRIVATE explorer_core GTest::gtest_main)
 
