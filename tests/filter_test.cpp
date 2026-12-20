@@ -9,6 +9,10 @@ protected:
     void SetUp() override{
         mock_files ={
             {"/a/.DS_Store", ".DS_Store", "", 4096, false, false, {}},
+            {"/a/Photos", "Photos", "", 0, true, false, {}},
+            {"/a/file.pdf", "file.pdf", ".pdf", 5000, false, false, {}},
+            {"/a/passwords.enc", "passwords.enc", ".enc", 1024, false, true, {}},
+            {"/a/video.mp4", "video.mp4", ".mp4", 50000000, false, false, {}}
         };
     }
 };
